@@ -61,12 +61,12 @@ window.GIFT_CONFIG = {
     "Si el mundo fuera de bloques, construiría mi lugar favorito justo al lado del tuyo. ♡",
     "Me encanta cómo logras hacer especial hasta una charla cualquiera por mensaje.",
     "Si pudiera pedir un deseo navideño, sería seguir compartiendo mil partidas y pláticas contigo.",
-    "Me gustas mucho más de lo que te imaginas… y me alegra muchísimo haberte conocido. ¡Feliz Navidad! ♡"
+    "Te quiero mucho más de lo que te imaginas… y me alegra muchísimo haberte conocido. ¡Feliz Navidad! ♡"
   ],
 
   // Escena 4C: Carta de Navidad
   letterLines: [
-    "Feliz Navidad, para ti. ♡",
+    "Feliz Navidad, para ti, Patricia. ♡",
     "Aunque casi siempre estemos a distancia,",
     "entre mensajes, risas y partidas juntos,",
     "tenerte en mis días es mi parte favorita.",
@@ -75,6 +75,6 @@ window.GIFT_CONFIG = {
     "Espero que compartamos muchas más noches",
     "de charlas largas, juegos y risas sin fin.",
     "Gracias por ser tan bonita compañía de lejos,",
-    "me gustas mucho y te deseo lo mejor. ♡"
+    "te quiero mucho y te deseo lo mejor. ♡"
   ]
 };
