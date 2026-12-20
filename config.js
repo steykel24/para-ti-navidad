@@ -1,16 +1,22 @@
 /**
  * Configuración editable de la experiencia navideña.
- * Textos, música y rutas de fotos se pueden cambiar aquí fácilmente.
+ * Textos, música y mensajes se pueden cambiar aquí fácilmente.
  */
 window.GIFT_CONFIG = {
   // Tiempo antes de pasar automáticamente del árbol 3D al regalo verde (puedes tocar antes para avanzar)
   treeAutoAdvanceMs: 11000,
 
   // Escena 2: Envoltorio verde
+  unwrapTag: "Para Patricia ♡",
   unwrapPrompt: "Jala el lazo para abrir",
 
   // Escena 3: Menú principal
   pickGiftTitle: "Elige un regalo",
+  giftLabels: {
+    snowglobe: "Mundo nevado",
+    wishjar: "Frasco de deseos",
+    letter: "Carta para ti"
+  },
 
   // Escena 4A: Bola de nieve y reproductor
   snowGlobePlaque: "Feliz Navidad",
@@ -21,28 +27,27 @@ window.GIFT_CONFIG = {
     { position: "bottom-right", text: "Un pequeño mundo, solo tú y yo." }
   ],
   playlistTitle: "NAVIDAD CONTIGO 2026",
-  playlistSubtitle: "Mix de Invierno",
+  playlistSubtitle: "Mix Especial",
   tracks: [
     {
-      title: "Snowman (Audio original)",
+      title: "Snowman",
       artist: "Sia",
       duration: "0:30",
-      // Extraído directamente del video original
       src: "assets/music.mp3",
       melodyId: "snowman"
     },
     {
-      title: "It's the Most Wonderful Time of the Year",
-      artist: "Mitsu Miso",
-      duration: "2:18",
-      src: "",
+      title: "Until I Found You",
+      artist: "Stephen Sanchez",
+      duration: "0:32",
+      src: "assets/music2.mp3",
       melodyId: "wonderful"
     },
     {
-      title: "Fairytale of New York",
-      artist: "LofiR",
-      duration: "2:34",
-      src: "",
+      title: "Mujer Amante",
+      artist: "Rata Blanca",
+      duration: "0:28",
+      src: "assets/music3.mp3",
       melodyId: "fairytale"
     }
   ],
@@ -76,5 +81,6 @@ window.GIFT_CONFIG = {
     "de charlas largas, juegos y risas sin fin.",
     "Gracias por ser tan bonita compañía de lejos,",
     "te quiero mucho y te deseo lo mejor. ♡"
-  ]
+  ],
+  letterSignature: "Con todo mi cariño ♡"
 };

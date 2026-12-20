@@ -86,6 +86,8 @@
      2. Populate Configurable Content
      ----------------------------------------- */
   function hydrateContent() {
+    const unwrapTagEl = document.getElementById("unwrapTagText");
+    if (unwrapTagEl && cfg.unwrapTag) unwrapTagEl.textContent = cfg.unwrapTag;
     document.getElementById("unwrapPromptText").textContent = cfg.unwrapPrompt;
     document.getElementById("pickGiftText").textContent = cfg.pickGiftTitle;
     document.getElementById("globePlaque").textContent = cfg.snowGlobePlaque;
@@ -94,6 +96,13 @@
     document.getElementById("wishJarSubtitle").textContent = cfg.wishJarSubtitle;
     const jarTag = document.getElementById("jarTagText");
     if (jarTag) jarTag.textContent = cfg.wishJarTag || "Para ti ♡";
+
+    if (cfg.giftLabels) {
+      document.querySelectorAll("[data-gift-label]").forEach((el) => {
+        const key = el.dataset.giftLabel;
+        if (cfg.giftLabels[key]) el.textContent = cfg.giftLabels[key];
+      });
+    }
 
     // Pine tree header row
     const pineRow = document.getElementById("pineRow");
@@ -135,11 +144,37 @@
     // Initialize first Wish Jar message
     renderWishMessage(0, false);
 
-    // Letter Lines
+    // Letter Lines & Signature
     const letterContainer = document.getElementById("letterContent");
     letterContainer.innerHTML = cfg.letterLines
       .map((line) => `<p class="letter-line">${line}</p>`)
       .join("");
+    const sigEl = document.getElementById("letterSignature");
+    if (sigEl) sigEl.textContent = cfg.letterSignature || "";
+  }
+
+  /* -----------------------------------------
+     Sparkle & Pixel Heart Burst Effect
+     ----------------------------------------- */
+  const sparkleLayer = document.getElementById("sparkleLayer");
+  function spawnSparkleBurst(cx, cy, count = 12) {
+    if (!sparkleLayer) return;
+    const symbols = ["✦", "♡", "★", "❄", "✧"];
+    const colors = ["#e11d48", "#facc15", "#38bdf8", "#4ade80", "#fb7185"];
+    for (let i = 0; i < count; i++) {
+      const el = document.createElement("span");
+      el.className = "sparkle-particle";
+      el.textContent = symbols[i % symbols.length];
+      el.style.color = colors[i % colors.length];
+      el.style.left = `${cx}px`;
+      el.style.top = `${cy}px`;
+      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+      const dist = 36 + Math.random() * 58;
+      el.style.setProperty("--tx", `${Math.cos(angle) * dist}px`);
+      el.style.setProperty("--ty", `${Math.sin(angle) * dist - 14}px`);
+      sparkleLayer.appendChild(el);
+      setTimeout(() => el.remove(), 880);
+    }
   }
 
   /* -----------------------------------------
@@ -221,6 +256,7 @@
       window.GiftAudio.play(0);
     }
     stageUnwrap.classList.add("unwrapped");
+    spawnSparkleBurst(window.innerWidth / 2, window.innerHeight / 2, 16);
     setTimeout(() => {
       setStage("winter");
       setWinterView("pick");
@@ -263,8 +299,15 @@
      6. Stage 3 & 4 Interactions
      ----------------------------------------- */
   document.querySelectorAll(".gift-box-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
+    btn.addEventListener("click", (e) => {
       const target = btn.dataset.gift;
+      btn.classList.add("opened");
+      const rect = btn.getBoundingClientRect();
+      spawnSparkleBurst(
+        e.clientX || rect.left + rect.width / 2,
+        e.clientY || rect.top + rect.height / 2,
+        10
+      );
       setWinterView(target);
     });
   });
@@ -277,11 +320,17 @@
 
   // Interactive Snow Globe Shake
   const globeWrapper = document.getElementById("globeWrapper");
-  globeWrapper.addEventListener("click", () => {
+  globeWrapper.addEventListener("click", (e) => {
     globeWrapper.classList.remove("shaking");
     void globeWrapper.offsetWidth; // Reflow to restart animation
     globeWrapper.classList.add("shaking");
     window.SnowGlobeScene.shake();
+    const rect = globeWrapper.getBoundingClientRect();
+    spawnSparkleBurst(
+      e.clientX || rect.left + rect.width / 2,
+      e.clientY || rect.top + rect.height * 0.35,
+      10
+    );
   });
 
   // Music Player Controls
@@ -303,11 +352,13 @@
     window.GiftAudio.play(idx);
   });
 
+  const musicCard = document.querySelector(".music-card");
   window.GiftAudio.onUpdate(({ isPlaying, currentTrackIndex, progressPct }) => {
     playPauseBtn.textContent = isPlaying ? "⏸" : "▶";
     audioToggle.classList.toggle("muted", !isPlaying);
     audioToggle.querySelector(".audio-label").textContent = isPlaying ? "Sonando" : "Pausado";
     progressBarFill.style.width = `${progressPct.toFixed(1)}%`;
+    if (musicCard) musicCard.classList.toggle("playing", isPlaying);
 
     document.querySelectorAll(".track-row").forEach((row, idx) => {
       row.classList.toggle("active", idx === currentTrackIndex);
@@ -356,11 +407,15 @@
     renderWishMessage(wishIndex, false);
   }
 
-  wishJarBtn.addEventListener("click", () => {
+  wishJarBtn.addEventListener("click", (e) => {
+    const rect = wishJarBtn.getBoundingClientRect();
+    spawnSparkleBurst(rect.left + rect.width / 2, rect.top + 48, 12);
     renderWishMessage(wishIndex + 1, true);
   });
 
-  nextWishBtn.addEventListener("click", () => {
+  nextWishBtn.addEventListener("click", (e) => {
+    const rect = wishJarBtn.getBoundingClientRect();
+    spawnSparkleBurst(rect.left + rect.width / 2, rect.top + 48, 10);
     renderWishMessage(wishIndex + 1, true);
   });
 
@@ -369,12 +424,21 @@
      ----------------------------------------- */
   function animateLetter() {
     const lines = document.querySelectorAll("#letterContent .letter-line");
+    const sigEl = document.getElementById("letterSignature");
     lines.forEach((line) => line.classList.remove("visible"));
+    if (sigEl) sigEl.classList.remove("visible");
+
     lines.forEach((line, idx) => {
       setTimeout(() => {
         line.classList.add("visible");
       }, 160 + idx * 170);
     });
+
+    if (sigEl) {
+      setTimeout(() => {
+        sigEl.classList.add("visible");
+      }, 220 + lines.length * 170);
+    }
   }
 
   /* -----------------------------------------

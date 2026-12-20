@@ -1,5 +1,6 @@
-# Video de referencia original (no subir a GitHub Pages)
-htm_creates_video_no_watermark.mp4
+# Videos de referencia / TikTok originales (no subir a GitHub Pages)
+*.mp4
+idea_de_fondo.jpg
 
 # Imagen QR generada para enviar por WhatsApp
 qr-corazon.png

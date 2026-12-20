@@ -30,7 +30,8 @@
     <div class="ribbon-vertical" id="ribbonVertical"></div>
     <div class="ribbon-horizontal" id="ribbonHorizontal"></div>
 
-    <div class="bow-container" id="bowContainer" role="button" tabindex="0" aria-label="Pull the ribbon to unwrap">
+    <div class="bow-container" id="bowContainer" role="button" tabindex="0" aria-label="Jala el lazo para abrir">
+      <div class="unwrap-tag" id="unwrapTagText">Para Patricia ♡</div>
       <div class="bow-svg-wrap">
         <svg viewBox="0 0 220 140" class="bow-svg" aria-hidden="true">
           <!-- Left & Right Tails -->
@@ -93,21 +94,27 @@
 
       <div class="gifts-grid">
         <!-- Gift 1: Snow Globe -->
-        <button class="gift-box-btn" data-gift="snowglobe" aria-label="Open Gift 1: Snow Globe">
+        <button class="gift-box-btn" data-gift="snowglobe" aria-label="Abrir Regalo 1: Mundo nevado">
+          <span class="gift-opened-badge" aria-hidden="true">✓</span>
           <div class="gift-shadow"></div>
           <div class="gift-svg-holder"></div>
+          <span class="gift-label" data-gift-label="snowglobe">Mundo nevado</span>
         </button>
 
         <!-- Gift 2: Wish Jar -->
         <button class="gift-box-btn" data-gift="wishjar" aria-label="Abrir Regalo 2: Frasco de los Deseos">
+          <span class="gift-opened-badge" aria-hidden="true">✓</span>
           <div class="gift-shadow"></div>
           <div class="gift-svg-holder"></div>
+          <span class="gift-label" data-gift-label="wishjar">Frasco de deseos</span>
         </button>
 
         <!-- Gift 3: Love Letter -->
-        <button class="gift-box-btn" data-gift="letter" aria-label="Open Gift 3: Christmas Letter">
+        <button class="gift-box-btn" data-gift="letter" aria-label="Abrir Regalo 3: Carta de Navidad">
+          <span class="gift-opened-badge" aria-hidden="true">✓</span>
           <div class="gift-shadow"></div>
           <div class="gift-svg-holder"></div>
+          <span class="gift-label" data-gift-label="letter">Carta para ti</span>
         </button>
       </div>
     </div>
@@ -158,8 +165,10 @@
                 <rect x="34" y="48" width="12" height="10" fill="#451a03" />
                 <rect x="36" y="50" width="8" height="6" fill="#22c55e" />
                 <!-- Floating Music Disc & Pixel Note -->
-                <circle cx="54" cy="18" r="10" fill="#0f172a" stroke="#475569" stroke-width="1.5" />
-                <circle cx="54" cy="18" r="3.5" fill="#f43f5e" />
+                <g class="jukebox-disc">
+                  <circle cx="54" cy="18" r="10" fill="#0f172a" stroke="#475569" stroke-width="1.5" />
+                  <circle cx="54" cy="18" r="3.5" fill="#f43f5e" />
+                </g>
                 <path d="M24 19 V9 H32 V13 H26 V19 Z" fill="#facc15" />
                 <rect x="20" y="16" width="5" height="4" fill="#facc15" />
               </svg>
@@ -425,10 +434,14 @@
             <rect x="12" y="8" width="4" height="4" fill="#fb7185" />
           </svg>
           <div class="letter-lines" id="letterContent"></div>
+          <p class="letter-signature" id="letterSignature"></p>
         </article>
       </div>
     </div>
   </section>
+
+  <!-- Sparkle & Pixel Heart Burst Layer -->
+  <div id="sparkleLayer" class="sparkle-layer" aria-hidden="true"></div>
 
   <script src="config.js"></script>
   <script src="js/audio.js"></script>

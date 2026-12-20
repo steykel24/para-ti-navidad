@@ -142,11 +142,22 @@ window.GiftAudio = (function () {
     if (track.src) {
       if (!htmlAudio) {
         htmlAudio = new Audio();
-        htmlAudio.loop = true;
+        htmlAudio.addEventListener("ended", () => {
+          if (!isPlaying) return;
+          const all = getTracks();
+          if (all.length > 1) {
+            play(currentTrackIndex + 1);
+          } else {
+            htmlAudio.currentTime = 0;
+            htmlAudio.play().catch(() => {});
+          }
+        });
       }
       if (loadedSrc !== track.src) {
         loadedSrc = track.src;
         htmlAudio.src = track.src;
+      } else if (htmlAudio.ended) {
+        htmlAudio.currentTime = 0;
       }
       htmlAudio.play().catch(() => {});
     } else {
