@@ -54,11 +54,11 @@ window.GIFT_CONFIG = {
   wishMessages: [
     "Aunque estemos lejos, tus mensajes siempre logran alegrarme el día entero.",
     "Mis partidas favoritas nunca son por el juego… sino por pasar ese rato contigo.",
-    "Cada notificación tuya en la pantalla me saca una sonrisa sin poder evitarlo.",
+    "Eres más especial y rara de encontrar que un bloque de diamante a la primera. 💎",
     "No importa la distancia cuando hablar contigo se siente tan cerca.",
     "Gracias por todas esas horas entre risas, chats y partidas que hacen que el tiempo vuele.",
     "Eres mi dupla favorita para jugar y la persona con la que más disfruto hablar.",
-    "Ojalá esta Navidad te regale tanta alegría como la que me das cada vez que coincidimos en línea.",
+    "Si el mundo fuera de bloques, construiría mi lugar favorito justo al lado del tuyo. ♡",
     "Me encanta cómo logras hacer especial hasta una charla cualquiera por mensaje.",
     "Si pudiera pedir un deseo navideño, sería seguir compartiendo mil partidas y pláticas contigo.",
     "Me gustas mucho más de lo que te imaginas… y me alegra muchísimo haberte conocido. ¡Feliz Navidad! ♡"

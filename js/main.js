@@ -25,32 +25,42 @@
   /* -----------------------------------------
      1. SVG Factories (Gift Boxes, Pines, Sample Memories)
      ----------------------------------------- */
-  function createStripedGiftSVG() {
-    const uid = "g" + Math.random().toString(36).slice(2, 7);
+  function createChristmasChestSVG(variant) {
+    const isGreen = variant === "green";
+    const bodyMain = isGreen ? "#15803d" : "#dc2626";
+    const bodyDark = isGreen ? "#14532d" : "#b91c1c";
+    const lidMain = isGreen ? "#16a34a" : "#ef4444";
+    const ribbonMain = isGreen ? "#dc2626" : "#16a34a";
+    const ribbonHi = isGreen ? "#f87171" : "#22c55e";
+    const border = isGreen ? "#052e16" : "#7f1d1d";
+
     return `
       <svg viewBox="0 0 180 175" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <pattern id="stripes-${uid}" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
-            <rect width="11" height="22" fill="#dc2626"/>
-            <rect x="11" width="11" height="22" fill="#ffffff"/>
-          </pattern>
-        </defs>
-        <!-- Box Body -->
-        <rect x="24" y="64" width="132" height="96" rx="8" fill="url(#stripes-${uid})" stroke="#b91c1c" stroke-width="2.5"/>
-        <!-- Center Green Vertical Ribbon -->
-        <rect x="78" y="64" width="24" height="96" fill="#15803d"/>
-        <rect x="82" y="64" width="6" height="96" fill="#22c55e" opacity="0.45"/>
-        <!-- Box Lid -->
-        <rect x="16" y="42" width="148" height="28" rx="6" fill="url(#stripes-${uid})" stroke="#b91c1c" stroke-width="2.5"/>
-        <rect x="16" y="62" width="148" height="7" fill="#000" opacity="0.1"/>
-        <!-- Green Ribbon on Lid -->
-        <rect x="78" y="42" width="24" height="28" fill="#16a34a"/>
-        <!-- Green Satin Bow -->
-        <path d="M90 42 C66 8, 28 14, 34 38 C38 52, 68 48, 90 44 Z" fill="#16a34a" stroke="#14532d" stroke-width="2"/>
-        <path d="M90 42 C114 8, 152 14, 146 38 C142 52, 112 48, 90 44 Z" fill="#16a34a" stroke="#14532d" stroke-width="2"/>
-        <path d="M84 44 L66 70 L78 66 L88 46 Z" fill="#15803d"/>
-        <path d="M96 44 L114 70 L102 66 L92 46 Z" fill="#15803d"/>
-        <rect x="81" y="32" width="18" height="16" rx="6" fill="#22c55e" stroke="#14532d" stroke-width="2"/>
+        <!-- Minecraft Christmas Chest Base -->
+        <rect x="24" y="70" width="132" height="90" rx="6" fill="${bodyMain}" stroke="${border}" stroke-width="3"/>
+        <!-- Subtle wooden pixel shading at bottom -->
+        <rect x="26" y="146" width="128" height="12" rx="3" fill="${bodyDark}" opacity="0.55"/>
+        <!-- Horizontal Ribbon Band -->
+        <rect x="25" y="106" width="130" height="18" fill="${ribbonMain}"/>
+        <!-- Vertical Ribbon Band -->
+        <rect x="78" y="70" width="24" height="90" fill="${ribbonMain}"/>
+        <rect x="82" y="70" width="6" height="90" fill="${ribbonHi}" opacity="0.45"/>
+
+        <!-- Minecraft Chest Lid -->
+        <rect x="20" y="42" width="140" height="34" rx="5" fill="${lidMain}" stroke="${border}" stroke-width="3"/>
+        <rect x="20" y="71" width="140" height="6" fill="#000000" opacity="0.16"/>
+        <!-- Ribbon on Lid -->
+        <rect x="78" y="42" width="24" height="34" fill="${ribbonMain}"/>
+        <rect x="82" y="42" width="6" height="34" fill="${ribbonHi}" opacity="0.45"/>
+
+        <!-- Pixel Festive Bow on Top -->
+        <rect x="52" y="28" width="28" height="14" rx="3" fill="${ribbonMain}" stroke="${border}" stroke-width="2.5"/>
+        <rect x="100" y="28" width="28" height="14" rx="3" fill="${ribbonMain}" stroke="${border}" stroke-width="2.5"/>
+        <rect x="79" y="26" width="22" height="18" rx="3" fill="${ribbonHi}" stroke="${border}" stroke-width="2.5"/>
+
+        <!-- Classic Golden Chest Latch -->
+        <rect x="80" y="64" width="20" height="22" rx="3" fill="#fde047" stroke="#854d0e" stroke-width="2.5"/>
+        <rect x="86" y="71" width="8" height="8" fill="#ca8a04"/>
       </svg>
     `;
   }
@@ -58,10 +68,16 @@
   function createPineSVG(shade) {
     return `
       <svg viewBox="0 0 60 72" class="pine-tree-unit" xmlns="http://www.w3.org/2000/svg">
-        <polygon points="30,4 12,30 48,30" fill="${shade}" />
-        <polygon points="30,18 8,48 52,48" fill="${shade}" />
-        <polygon points="30,34 4,66 56,66" fill="${shade}" />
-        <rect x="26" y="64" width="8" height="8" fill="#78350f" />
+        <!-- Voxel Snowy Taiga Pine -->
+        <rect x="22" y="6" width="16" height="12" fill="${shade}" />
+        <rect x="22" y="6" width="16" height="4" fill="#ffffff" />
+        <rect x="14" y="18" width="32" height="14" fill="${shade}" />
+        <rect x="14" y="18" width="32" height="4" fill="#ffffff" />
+        <rect x="8" y="32" width="44" height="16" fill="${shade}" />
+        <rect x="8" y="32" width="44" height="4" fill="#ffffff" />
+        <rect x="4" y="48" width="52" height="16" fill="${shade}" />
+        <rect x="4" y="48" width="52" height="4" fill="#ffffff" />
+        <rect x="24" y="64" width="12" height="8" fill="#78350f" />
       </svg>
     `;
   }
@@ -88,9 +104,10 @@
     }
     pineRow.innerHTML = pinesHtml;
 
-    // 3 Gift Boxes
-    document.querySelectorAll(".gift-svg-holder").forEach((holder) => {
-      holder.innerHTML = createStripedGiftSVG();
+    // 3 Minecraft Christmas Chests (Red, Green, Red)
+    const variants = ["red", "green", "red"];
+    document.querySelectorAll(".gift-svg-holder").forEach((holder, idx) => {
+      holder.innerHTML = createChristmasChestSVG(variants[idx % variants.length]);
     });
 
     // Snow Globe Bubbles
@@ -399,9 +416,8 @@
         if (f.x < 0) f.x = canvas.width;
         if (f.x > canvas.width) f.x = 0;
 
-        ctx.beginPath();
-        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        ctx.fill();
+        const sz = f.r * 1.9;
+        ctx.fillRect(f.x - sz / 2, f.y - sz / 2, sz, sz);
       }
       winterSnowAnim = requestAnimationFrame(draw);
     }
