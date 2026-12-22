@@ -20,6 +20,7 @@
 
   let treeAutoTimer = null;
   let winterSnowAnim = null;
+  let unwrapSparkleAnim = null;
   let currentStage = "tree";
 
   /* -----------------------------------------
@@ -195,6 +196,12 @@
       audioToggle.classList.remove("hidden");
     }
 
+    if (name === "unwrap") {
+      startUnwrapSparkles();
+    } else {
+      stopUnwrapSparkles();
+    }
+
     if (name === "winter") {
       startWinterSnow();
     } else {
@@ -273,7 +280,7 @@
     const dx = e.clientX - dragStart.x;
     const dy = e.clientY - dragStart.y;
     const dist = Math.hypot(dx, dy);
-    bowContainer.style.transform = `translate(calc(-50% + ${dx * 0.35}px), calc(-44% + ${dy * 0.35}px)) scale(1.06)`;
+    bowContainer.style.transform = `translate(calc(-50% + ${dx * 0.35}px), calc(-35% + ${dy * 0.35}px)) scale(1.06)`;
     if (dist > 38) {
       dragStart = null;
       bowContainer.style.transform = "";
@@ -494,6 +501,58 @@
     if (winterSnowAnim) {
       cancelAnimationFrame(winterSnowAnim);
       winterSnowAnim = null;
+    }
+  }
+
+  function startUnwrapSparkles() {
+    const canvas = document.getElementById("unwrapCanvas");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    const glints = [];
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    resize();
+
+    for (let i = 0; i < 42; i++) {
+      glints.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        size: 2 + Math.random() * 2.5,
+        vy: 0.25 + Math.random() * 0.55,
+        phase: Math.random() * Math.PI * 2,
+        gold: i % 3 === 0
+      });
+    }
+
+    function draw(now) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (let i = 0; i < glints.length; i++) {
+        const g = glints[i];
+        g.y += g.vy;
+        if (g.y > canvas.height + 6) {
+          g.y = -6;
+          g.x = Math.random() * canvas.width;
+        }
+        const alpha = 0.25 + 0.45 * (0.5 + 0.5 * Math.sin(now * 0.004 + g.phase));
+        ctx.fillStyle = g.gold
+          ? `rgba(253, 224, 71, ${alpha})`
+          : `rgba(255, 255, 255, ${alpha * 0.8})`;
+        ctx.fillRect(g.x, g.y, g.size, g.size);
+      }
+      unwrapSparkleAnim = requestAnimationFrame(draw);
+    }
+
+    if (unwrapSparkleAnim) cancelAnimationFrame(unwrapSparkleAnim);
+    unwrapSparkleAnim = requestAnimationFrame(draw);
+  }
+
+  function stopUnwrapSparkles() {
+    if (unwrapSparkleAnim) {
+      cancelAnimationFrame(unwrapSparkleAnim);
+      unwrapSparkleAnim = null;
     }
   }
 

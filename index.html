@@ -27,37 +27,66 @@
   <!-- STAGE 2: Green Wrapped Gift ("Pull the ribbon to unwrap") -->
   <section id="stage-unwrap" class="stage">
     <div class="gift-wrap-bg" aria-hidden="true"></div>
+    <canvas id="unwrapCanvas" class="unwrap-canvas" aria-hidden="true"></canvas>
+    <div class="gift-box-frame" aria-hidden="true"></div>
     <div class="ribbon-vertical" id="ribbonVertical"></div>
     <div class="ribbon-horizontal" id="ribbonHorizontal"></div>
 
     <div class="bow-container" id="bowContainer" role="button" tabindex="0" aria-label="Jala el lazo para abrir">
-      <div class="unwrap-tag" id="unwrapTagText">Para Patricia ♡</div>
       <div class="bow-svg-wrap">
-        <svg viewBox="0 0 220 140" class="bow-svg" aria-hidden="true">
-          <!-- Left & Right Tails -->
-          <path d="M98 72 L45 128 L68 124 L82 135 L108 78 Z" fill="#b91c1c" />
-          <path d="M122 72 L175 128 L152 124 L138 135 L112 78 Z" fill="#b91c1c" />
-          <!-- Left Loop -->
-          <path d="M105 64 C72 16, 12 22, 16 64 C20 100, 74 96, 105 70 Z" fill="url(#ribbonGrad)" stroke="#991b1b" stroke-width="2" />
-          <path d="M96 64 C72 34, 34 40, 36 64 C38 84, 72 82, 96 68 Z" fill="#991b1b" opacity="0.45" />
-          <!-- Right Loop -->
-          <path d="M115 64 C148 16, 208 22, 204 64 C200 100, 146 96, 115 70 Z" fill="url(#ribbonGrad)" stroke="#991b1b" stroke-width="2" />
-          <path d="M124 64 C148 34, 186 40, 184 64 C182 84, 148 82, 124 68 Z" fill="#991b1b" opacity="0.45" />
-          <!-- Center Knot -->
-          <rect x="93" y="47" width="34" height="36" rx="12" fill="url(#knotGrad)" stroke="#991b1b" stroke-width="2" />
+        <svg viewBox="0 0 260 170" class="bow-svg" aria-hidden="true">
           <defs>
             <linearGradient id="ribbonGrad" x1="0%" y1="0%" x2="100%" y2="100%">
               <stop offset="0%" stop-color="#f87171" />
-              <stop offset="45%" stop-color="#dc2626" />
+              <stop offset="40%" stop-color="#dc2626" />
               <stop offset="100%" stop-color="#991b1b" />
+            </linearGradient>
+            <linearGradient id="ribbonBackGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#b91c1c" />
+              <stop offset="100%" stop-color="#7f1d1d" />
             </linearGradient>
             <linearGradient id="knotGrad" x1="0%" y1="0%" x2="0%" y2="100%">
               <stop offset="0%" stop-color="#ef4444" />
               <stop offset="100%" stop-color="#991b1b" />
             </linearGradient>
           </defs>
+
+          <!-- Left & Right Satin Tails with V-notches and gold trim -->
+          <path d="M118 92 L54 156 L82 146 L96 164 L126 96 Z" fill="url(#ribbonBackGrad)" stroke="#facc15" stroke-width="2" stroke-linejoin="round" />
+          <path d="M142 92 L206 156 L178 146 L164 164 L134 96 Z" fill="url(#ribbonBackGrad)" stroke="#facc15" stroke-width="2" stroke-linejoin="round" />
+
+          <!-- Outer Left & Right Loops -->
+          <path d="M124 78 C84 12, 10 20, 14 78 C18 124, 86 116, 124 88 Z" fill="url(#ribbonGrad)" stroke="#facc15" stroke-width="2.2" />
+          <path d="M114 78 C84 36, 34 44, 36 78 C38 102, 84 98, 114 84 Z" fill="#7f1d1d" opacity="0.48" />
+
+          <path d="M136 78 C176 12, 250 20, 246 78 C242 124, 174 116, 136 88 Z" fill="url(#ribbonGrad)" stroke="#facc15" stroke-width="2.2" />
+          <path d="M146 78 C176 36, 226 44, 224 78 C222 102, 176 98, 146 84 Z" fill="#7f1d1d" opacity="0.48" />
+
+          <!-- Inner Secondary Loops for extra fullness -->
+          <path d="M124 74 C98 34, 48 44, 52 78 C55 104, 96 100, 124 84 Z" fill="url(#ribbonGrad)" stroke="#991b1b" stroke-width="1.8" />
+          <path d="M136 74 C162 34, 212 44, 208 78 C205 104, 164 100, 136 84 Z" fill="url(#ribbonGrad)" stroke="#991b1b" stroke-width="1.8" />
+
+          <!-- Center Knot with Gold Trim -->
+          <rect x="110" y="58" width="40" height="42" rx="13" fill="url(#knotGrad)" stroke="#facc15" stroke-width="2.4" />
+
+          <!-- Festive Holly Sprig & Berries on the Knot -->
+          <g transform="translate(130, 62)">
+            <path d="M-2,2 C-18,-10 -24,4 -10,12 Z" fill="#15803d" stroke="#052e16" stroke-width="1.4" />
+            <path d="M2,2 C18,-10 24,4 10,12 Z" fill="#16a34a" stroke="#052e16" stroke-width="1.4" />
+            <circle cx="-5" cy="6" r="4" fill="#ef4444" stroke="#7f1d1d" stroke-width="1" />
+            <circle cx="5" cy="6" r="4" fill="#ef4444" stroke="#7f1d1d" stroke-width="1" />
+            <circle cx="0" cy="1" r="4.3" fill="#dc2626" stroke="#7f1d1d" stroke-width="1" />
+            <circle cx="-1" cy="0" r="1.2" fill="#fecaca" />
+          </g>
         </svg>
       </div>
+
+      <!-- Hanging Gift Tag attached with gold cord -->
+      <div class="hanging-tag-wrap">
+        <div class="tag-cord" aria-hidden="true"></div>
+        <div class="unwrap-tag" id="unwrapTagText">Para Patricia ♡</div>
+      </div>
+
       <p class="unwrap-label">
         <span id="unwrapPromptText">Jala el lazo para abrir</span>
         <span class="bow-mini">🎀</span>
