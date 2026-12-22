@@ -72,15 +72,18 @@ window.GIFT_CONFIG = {
   // Escena 4C: Carta de Navidad
   letterLines: [
     "Feliz Navidad, para ti, Patricia. ♡",
-    "Aunque casi siempre estemos a distancia,",
-    "entre mensajes, risas y partidas juntos,",
-    "tenerte en mis días es mi parte favorita.",
+    "Aunque estemos a distancia, entre mensajes,",
+    "risas y partidas juntos, tenerte en mis",
+    "días es mi parte favorita; siempre espero",
+    "con ansias un mensaje tuyo.",
     "Haces que la distancia parezca pequeña",
-    "y que cada rato contigo se vuelva mágico.",
-    "Espero que compartamos muchas más noches",
-    "de charlas largas, juegos y risas sin fin.",
-    "Gracias por ser tan bonita compañía de lejos,",
-    "te quiero mucho y te deseo lo mejor. ♡"
+    "y que cada rato contigo se vuelva especial.",
+    "Espero que sigamos compartiendo muchos más",
+    "días y noches de pláticas largas, juegos",
+    "y risas sin fin.",
+    "Gracias por ser tan bonita compañía desde",
+    "lejos, te quiero mucho y te deseo unas",
+    "felices fiestas. ♡"
   ],
   letterSignature: "Con todo mi cariño ♡"
 };
