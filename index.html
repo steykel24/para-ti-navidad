@@ -10,11 +10,26 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- Global Ambient Sound Toggle (appears after intro) -->
-  <button id="audioToggle" class="floating-audio-btn hidden" aria-label="Alternar música" title="Música Sí/No">
-    <span class="audio-icon">♫</span>
-    <span class="audio-label">Música</span>
-  </button>
+  <!-- Global Ambient Sound Control (appears after intro) -->
+  <div id="audioControl" class="floating-audio-bar hidden">
+    <button id="audioToggle" class="floating-audio-btn" aria-label="Alternar música" title="Música Sí/No">
+      <span class="audio-icon">♫</span>
+      <span class="audio-label">Música</span>
+    </button>
+    <div class="volume-wrap" title="Ajustar volumen">
+      <span class="volume-icon" id="volumeIcon" aria-hidden="true">🔊</span>
+      <input
+        id="volumeSlider"
+        class="volume-slider"
+        type="range"
+        min="0"
+        max="1"
+        step="0.02"
+        value="0.75"
+        aria-label="Volumen de la música"
+      />
+    </div>
+  </div>
 
   <!-- STAGE 1: 3D Particle Christmas Tree -->
   <section id="stage-tree" class="stage active">

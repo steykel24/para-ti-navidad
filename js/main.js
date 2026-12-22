@@ -7,7 +7,10 @@
   const stageTree = document.getElementById("stage-tree");
   const stageUnwrap = document.getElementById("stage-unwrap");
   const stageWinter = document.getElementById("stage-winter");
+  const audioControl = document.getElementById("audioControl");
   const audioToggle = document.getElementById("audioToggle");
+  const volumeSlider = document.getElementById("volumeSlider");
+  const volumeIcon = document.getElementById("volumeIcon");
   const skipTreeBtn = document.getElementById("skipTreeBtn");
   const bowContainer = document.getElementById("bowContainer");
 
@@ -190,10 +193,10 @@
     if (name === "tree") {
       window.ParticleTreeScene.start(document.getElementById("treeCanvas"));
       stopWinterSnow();
-      audioToggle.classList.add("hidden");
+      audioControl.classList.add("hidden");
     } else {
       window.ParticleTreeScene.stop();
-      audioToggle.classList.remove("hidden");
+      audioControl.classList.remove("hidden");
     }
 
     if (name === "unwrap") {
@@ -351,6 +354,22 @@
   nextTrackBtn.addEventListener("click", () => window.GiftAudio.next());
 
   audioToggle.addEventListener("click", () => window.GiftAudio.toggle());
+
+  if (volumeSlider) {
+    const paintVolumeTrack = (val) => {
+      const pct = Math.round(val * 100);
+      volumeSlider.style.background = `linear-gradient(90deg, #be185d ${pct}%, #e2e8f0 ${pct}%)`;
+      if (volumeIcon) {
+        volumeIcon.textContent = val <= 0.01 ? "🔇" : val < 0.45 ? "🔉" : "🔊";
+      }
+    };
+    paintVolumeTrack(Number(volumeSlider.value));
+    volumeSlider.addEventListener("input", (e) => {
+      const val = Number(e.target.value);
+      window.GiftAudio.setVolume(val);
+      paintVolumeTrack(val);
+    });
+  }
 
   document.getElementById("trackList").addEventListener("click", (e) => {
     const row = e.target.closest(".track-row");

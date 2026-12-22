@@ -9,6 +9,7 @@ window.GiftAudio = (function () {
   let loadedSrc = "";
   let isPlaying = false;
   let currentTrackIndex = 0;
+  let volume = 0.75;
   let stepTimer = null;
   let progressTimer = null;
   let stepIndex = 0;
@@ -73,7 +74,8 @@ window.GiftAudio = (function () {
     sub.frequency.setValueAtTime(freq * 2, now);
 
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(0.07, now + 0.02);
+    const peakGain = Math.max(0.0002, 0.07 * volume);
+    gain.gain.exponentialRampToValueAtTime(peakGain, now + 0.02);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.72);
 
     const subGain = audioCtx.createGain();
@@ -99,7 +101,8 @@ window.GiftAudio = (function () {
       onUpdateCb({
         isPlaying,
         currentTrackIndex,
-        progressPct: getProgressPct()
+        progressPct: getProgressPct(),
+        volume
       });
     }
   }
@@ -142,6 +145,7 @@ window.GiftAudio = (function () {
     if (track.src) {
       if (!htmlAudio) {
         htmlAudio = new Audio();
+        htmlAudio.volume = volume;
         htmlAudio.addEventListener("ended", () => {
           if (!isPlaying) return;
           const all = getTracks();
@@ -202,6 +206,20 @@ window.GiftAudio = (function () {
     play(currentTrackIndex - 1);
   }
 
+  function setVolume(val) {
+    const num = Number(val);
+    if (Number.isNaN(num)) return;
+    volume = Math.max(0, Math.min(1, num));
+    if (htmlAudio) {
+      htmlAudio.volume = volume;
+    }
+    notify();
+  }
+
+  function getVolume() {
+    return volume;
+  }
+
   function onUpdate(cb) {
     onUpdateCb = cb;
   }
@@ -209,9 +227,10 @@ window.GiftAudio = (function () {
   function getState() {
     return {
       isPlaying,
-      currentTrackIndex
+      currentTrackIndex,
+      volume
     };
   }
 
-  return { play, pause, toggle, next, prev, onUpdate, getState };
+  return { play, pause, toggle, next, prev, setVolume, getVolume, onUpdate, getState };
 })();
