@@ -1,9 +1,11 @@
 /**
  * Stage 1: Cinematic WebGL Three.js Intro
  * Phase 1 (0.0s - 4.0s): 3D Particle Christmas Tree builds & sparkles on starry night sky.
- * Phase 2 (4.0s - 7.0s): Morphs seamlessly into a detailed Minecraft Voxel Christmas Tree
- *                        inside a warm wooden cabin (textured planks, rafters, snowy window,
- *                        red wool carpet, fairy lights, glowing ornaments & gifts).
+ * Phase 2 (4.0s - 7.0s): Morphs seamlessly into a lush, dense Pine Christmas Tree
+ *                        (16,000 layered pine-needle particles + deep evergreen bough core +
+ *                        glossy baubles, warm fairy lights, golden star) inside a moody,
+ *                        warm-lit wooden cabin (dark cedar planks, rafters, snowy window,
+ *                        crimson rug & wrapped gifts).
  * Phase 3 (7.0s - 10.8s): Smooth 3D camera orbit inside the cabin around the lit tree.
  * Phase 4 (10.8s - 12.8s): Camera swoops & zooms straight into the Hero Green Gift Box -> Stage 2!
  */
@@ -24,17 +26,17 @@ window.ParticleTreeScene = (function () {
   }
 
   /* -----------------------------------------
-     Procedural 16x16 Minecraft Pixel Textures
+     Procedural Textures
      ----------------------------------------- */
   function makePixelTexture(drawFn, repeatX = 1, repeatY = 1) {
     const c = document.createElement("canvas");
-    c.width = 16;
-    c.height = 16;
+    c.width = 32;
+    c.height = 32;
     const ctx = c.getContext("2d");
     drawFn(ctx);
     const tex = new THREE.CanvasTexture(c);
     tex.magFilter = THREE.NearestFilter;
-    tex.minFilter = THREE.NearestFilter;
+    tex.minFilter = THREE.LinearMipmapLinearFilter;
     if (repeatX > 1 || repeatY > 1) {
       tex.wrapS = THREE.RepeatWrapping;
       tex.wrapT = THREE.RepeatWrapping;
@@ -43,81 +45,64 @@ window.ParticleTreeScene = (function () {
     return tex;
   }
 
-  function createSpruceLeafTexture() {
-    const palette = ["#0f3c1e", "#134e28", "#165e32", "#1a6d3a", "#1e7c44", "#0c3118"];
-    return makePixelTexture((ctx) => {
-      for (let y = 0; y < 16; y++) {
-        for (let x = 0; x < 16; x++) {
-          const idx = (x * 7 + y * 13 + (x ^ y) * 3) % palette.length;
-          ctx.fillStyle = palette[idx];
-          ctx.fillRect(x, y, 1, 1);
-        }
-      }
-      // Very subtle tiny pine highlights (no giant white blocks!)
-      ctx.fillStyle = "#2b8a4e";
-      [[2, 3], [9, 5], [5, 11], [13, 12], [7, 2], [11, 9]].forEach(([px, py]) => {
-        ctx.fillRect(px, py, 1, 1);
-      });
-    });
-  }
-
-  function createWoodPlankTexture(baseHex, darkHex, hiHex, rx = 1, ry = 1) {
+  function createCabinWoodTexture(baseHex, darkHex, hiHex, rx = 1, ry = 1) {
     return makePixelTexture((ctx) => {
       ctx.fillStyle = baseHex;
-      ctx.fillRect(0, 0, 16, 16);
-      // Plank seams every 4px
+      ctx.fillRect(0, 0, 32, 32);
+      // Horizontal timber plank grooves
       ctx.fillStyle = darkHex;
-      for (let y = 0; y < 16; y += 4) {
-        ctx.fillRect(0, y, 16, 1);
+      for (let y = 0; y < 32; y += 8) {
+        ctx.fillRect(0, y, 32, 1);
       }
-      // Vertical joint offsets
-      ctx.fillRect(7, 1, 1, 3);
-      ctx.fillRect(14, 5, 1, 3);
-      ctx.fillRect(4, 9, 1, 3);
-      ctx.fillRect(11, 13, 1, 3);
-      // Subtle wood grain highlights
+      // Vertical joint seams
+      ctx.fillRect(14, 1, 1, 7);
+      ctx.fillRect(26, 9, 1, 7);
+      ctx.fillRect(8, 17, 1, 7);
+      ctx.fillRect(21, 25, 1, 7);
+      // Soft wood grain streaks
       ctx.fillStyle = hiHex;
-      ctx.fillRect(2, 2, 3, 1);
-      ctx.fillRect(9, 6, 4, 1);
-      ctx.fillRect(6, 10, 5, 1);
-      ctx.fillRect(1, 14, 4, 1);
+      ctx.fillRect(3, 3, 7, 1);
+      ctx.fillRect(18, 5, 8, 1);
+      ctx.fillRect(5, 12, 9, 1);
+      ctx.fillRect(13, 20, 10, 1);
+      ctx.fillRect(2, 28, 8, 1);
     }, rx, ry);
   }
 
   function createCarpetTexture() {
     return makePixelTexture((ctx) => {
-      const reds = ["#991b1b", "#b91c1c", "#a31d1d", "#7f1d1d"];
-      for (let y = 0; y < 16; y++) {
-        for (let x = 0; x < 16; x++) {
+      const reds = ["#7f1d1d", "#8c1d1d", "#6e1616", "#991b1b"];
+      for (let y = 0; y < 32; y++) {
+        for (let x = 0; x < 32; x++) {
           ctx.fillStyle = reds[(x * 3 + y * 5) % reds.length];
           ctx.fillRect(x, y, 1, 1);
         }
       }
-      // Gold trim border
-      ctx.fillStyle = "#eab308";
-      ctx.fillRect(0, 0, 16, 1);
-      ctx.fillRect(0, 15, 16, 1);
-      ctx.fillRect(0, 0, 1, 16);
-      ctx.fillRect(15, 0, 1, 16);
+      // Subtle muted gold trim
+      ctx.fillStyle = "#b45309";
+      ctx.fillRect(0, 0, 32, 1);
+      ctx.fillRect(0, 31, 32, 1);
+      ctx.fillRect(0, 0, 1, 32);
+      ctx.fillRect(31, 0, 1, 32);
     });
   }
 
   function createGiftTexture(bodyHex, darkHex, ribbonHex, hiRibbonHex) {
     return makePixelTexture((ctx) => {
       ctx.fillStyle = bodyHex;
-      ctx.fillRect(0, 0, 16, 16);
+      ctx.fillRect(0, 0, 32, 32);
       ctx.fillStyle = darkHex;
-      ctx.fillRect(0, 0, 16, 1);
-      ctx.fillRect(0, 15, 16, 1);
-      ctx.fillRect(0, 0, 1, 16);
-      ctx.fillRect(15, 0, 1, 16);
+      ctx.fillRect(0, 0, 32, 2);
+      ctx.fillRect(0, 30, 32, 2);
+      ctx.fillRect(0, 0, 2, 32);
+      ctx.fillRect(30, 0, 2, 32);
       // Ribbon cross
       ctx.fillStyle = ribbonHex;
-      ctx.fillRect(6, 0, 4, 16);
-      ctx.fillRect(0, 6, 16, 4);
+      ctx.fillRect(13, 0, 6, 32);
+      ctx.fillRect(0, 13, 32, 6);
       ctx.fillStyle = hiRibbonHex;
-      ctx.fillRect(7, 0, 1, 16);
-      ctx.fillRect(0, 7, 16, 1);
+      ctx.fillRect(15, 0, 2, 32);
+      ctx.fillRect(0, 15, 32, 2);
     });
   }
 
@@ -128,16 +113,16 @@ window.ParticleTreeScene = (function () {
     const ctx = c.getContext("2d");
     const g = ctx.createRadialGradient(32, 32, 1, 32, 32, 32);
     g.addColorStop(0, "rgba(255,255,255,1)");
-    g.addColorStop(0.25, "rgba(255,245,210,0.85)");
-    g.addColorStop(0.55, "rgba(255,210,120,0.28)");
-    g.addColorStop(1, "rgba(255,200,100,0)");
+    g.addColorStop(0.24, "rgba(255,244,205,0.86)");
+    g.addColorStop(0.55, "rgba(255,205,110,0.28)");
+    g.addColorStop(1, "rgba(255,190,80,0)");
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, 64, 64);
     return new THREE.CanvasTexture(c);
   }
 
   /* -----------------------------------------
-     Build Scene (Particles + Cabin + Minecraft Tree)
+     Build Scene (Particles + Cozy Cabin + Lush Pine Tree)
      ----------------------------------------- */
   function start(canvasEl, onComplete) {
     if (!window.THREE) {
@@ -153,17 +138,16 @@ window.ParticleTreeScene = (function () {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(window.innerWidth, window.innerHeight, false);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.12;
+    renderer.toneMappingExposure = 1.05;
 
     scene = new THREE.Scene();
     scene.background = new THREE.Color(0x000000);
-    scene.fog = new THREE.FogExp2(0x0c0705, 0.025);
+    scene.fog = new THREE.FogExp2(0x110905, 0.032);
 
     camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 100);
-    camera.position.set(0, 3.1, 9.4);
-    camera.lookAt(0, 2.5, 0);
+    camera.position.set(0, 3.05, 9.2);
+    camera.lookAt(0, 2.55, 0);
 
-    // Subtle overlay for final zoom crossfade into Stage 2
     if (!fadeOverlayEl) {
       fadeOverlayEl = document.createElement("div");
       fadeOverlayEl.style.cssText =
@@ -174,7 +158,7 @@ window.ParticleTreeScene = (function () {
 
     const glowTex = createGlowTexture();
 
-    /* ---- 1. AMBIENT STARRY SNOW PARTICLES ---- */
+    /* ---- 1. AMBIENT STARRY SNOW ---- */
     const snowCount = 260;
     const snowPos = new Float32Array(snowCount * 3);
     for (let i = 0; i < snowCount; i++) {
@@ -186,12 +170,11 @@ window.ParticleTreeScene = (function () {
     snowGeo.setAttribute("position", new THREE.BufferAttribute(snowPos, 3));
     const snowMat = new THREE.PointsMaterial({
       color: 0xffffff,
-      size: 0.09,
+      size: 0.085,
       transparent: true,
-      opacity: 0.75
+      opacity: 0.78
     });
-    const snowPoints = new THREE.Points(snowGeo, snowMat);
-    scene.add(snowPoints);
+    scene.add(new THREE.Points(snowGeo, snowMat));
 
     /* ---- 2. PHASE 1: 3D PARTICLE CHRISTMAS TREE ---- */
     const particleGroup = new THREE.Group();
@@ -221,7 +204,6 @@ window.ParticleTreeScene = (function () {
     ];
 
     let idx = 0;
-    // Base ring (1500)
     for (let i = 0; i < 1500; i++, idx++) {
       const rNorm = Math.random() < 0.65 ? Math.floor(Math.random() * 14) / 14 : Math.sqrt(Math.random());
       const r = Math.max(0.08, rNorm) * 2.9;
@@ -235,7 +217,6 @@ window.ParticleTreeScene = (function () {
       pColors[idx * 3 + 2] = col.b;
       pAppear[idx] = (r / 2.9) * 0.6;
     }
-    // Pine body (4500)
     for (let i = 0; i < 4500; i++, idx++) {
       const hFrac = Math.pow(Math.random(), 0.85);
       const y = 0.4 + hFrac * 5.0;
@@ -251,7 +232,6 @@ window.ParticleTreeScene = (function () {
       pColors[idx * 3 + 2] = col.b;
       pAppear[idx] = 0.4 + hFrac * 1.4;
     }
-    // Star (350)
     for (let i = 0; i < 350; i++, idx++) {
       const seg = Math.floor(Math.random() * 10);
       const a1 = (seg * Math.PI) / 5 - Math.PI / 2;
@@ -268,7 +248,6 @@ window.ParticleTreeScene = (function () {
       pColors[idx * 3 + 2] = cGold.b;
       pAppear[idx] = 1.4 + Math.random() * 0.5;
     }
-    // Red garland + lights (850)
     for (let i = 0; i < 850; i++, idx++) {
       const t = i / 850;
       const y = 0.5 + t * 4.75;
@@ -287,7 +266,6 @@ window.ParticleTreeScene = (function () {
 
     const particleGeo = new THREE.BufferGeometry();
     const activePos = new Float32Array(pCount * 3);
-    // Start collapsed slightly so points pop in smoothly
     particleGeo.setAttribute("position", new THREE.BufferAttribute(activePos, 3));
     particleGeo.setAttribute("color", new THREE.BufferAttribute(pColors, 3));
     const particleMat = new THREE.PointsMaterial({
@@ -298,31 +276,33 @@ window.ParticleTreeScene = (function () {
       blending: THREE.AdditiveBlending,
       depthWrite: false
     });
-    const particleMesh = new THREE.Points(particleGeo, particleMat);
-    particleGroup.add(particleMesh);
+    particleGroup.add(new THREE.Points(particleGeo, particleMat));
 
-    /* ---- 3. PHASE 2+: WARM WOODEN MINECRAFT CABIN + DETAILED TREE ---- */
+    /* ---- 3. PHASE 2+: MOODY WARM WOODEN CABIN ---- */
     const cabinGroup = new THREE.Group();
     cabinGroup.visible = false;
     scene.add(cabinGroup);
 
-    // Cabin Lighting
-    const ambientLight = new THREE.AmbientLight(0xffe4b5, 0.0);
+    // Cozy warm evening cabin lights (low ambient + warm tree/hearth glow!)
+    const ambientLight = new THREE.AmbientLight(0xffd7a8, 0.0);
     scene.add(ambientLight);
 
-    const warmHearthLight = new THREE.PointLight(0xffad5c, 0.0, 26, 1.4);
-    warmHearthLight.position.set(1.5, 3.6, 2.2);
-    scene.add(warmHearthLight);
+    const warmCenterLight = new THREE.PointLight(0xffaa55, 0.0, 20, 1.5);
+    warmCenterLight.position.set(1.2, 3.2, 2.5);
+    scene.add(warmCenterLight);
 
-    const treeTopLight = new THREE.PointLight(0xfde047, 0.0, 14, 1.5);
-    treeTopLight.position.set(0, 6.2, 0);
+    const warmBackLight = new THREE.PointLight(0xff9944, 0.0, 16, 1.6);
+    warmBackLight.position.set(-1.5, 2.8, -2.5);
+    scene.add(warmBackLight);
+
+    const treeTopLight = new THREE.PointLight(0xfde047, 0.0, 12, 1.5);
+    treeTopLight.position.set(0, 6.0, 0);
     scene.add(treeTopLight);
 
-    const windowLight = new THREE.PointLight(0xbae6fd, 0.0, 18, 1.4);
-    windowLight.position.set(0, 4.0, -6.5);
+    const windowLight = new THREE.PointLight(0xdbeafe, 0.0, 16, 1.5);
+    windowLight.position.set(0, 4.2, -6.2);
     scene.add(windowLight);
 
-    // Materials (all keep track for smooth fade-in!)
     const fadeMaterials = [];
     function regMat(mat, targetOpacity = 1) {
       mat.transparent = true;
@@ -332,52 +312,49 @@ window.ParticleTreeScene = (function () {
       return mat;
     }
 
+    // Rich dark timber planks (warm evening wood, NOT bright flat beige)
     const floorMat = regMat(
       new THREE.MeshStandardMaterial({
-        map: createWoodPlankTexture("#8f5a2b", "#5c3616", "#a86e39", 10, 10),
-        roughness: 0.88
+        map: createCabinWoodTexture("#5c3618", "#321a09", "#6e421e", 10, 10),
+        roughness: 0.92
       })
     );
     const floorMesh = new THREE.Mesh(new THREE.PlaneGeometry(18, 18), floorMat);
     floorMesh.rotation.x = -Math.PI / 2;
     cabinGroup.add(floorMesh);
 
-    // Red Carpet under tree
     const carpetMat = regMat(
       new THREE.MeshStandardMaterial({
         map: createCarpetTexture(),
-        roughness: 0.92
+        roughness: 0.95
       })
     );
     const carpetMesh = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.06, 6.8), carpetMat);
     carpetMesh.position.set(0, 0.03, 0);
     cabinGroup.add(carpetMesh);
 
-    // Cabin Walls (warm wooden logs/planks)
     const wallMat = regMat(
       new THREE.MeshStandardMaterial({
-        map: createWoodPlankTexture("#9c6332", "#693e1a", "#b57740", 6, 4),
-        roughness: 0.86
+        map: createCabinWoodTexture("#633a1b", "#381d0a", "#754622", 6, 4),
+        roughness: 0.9
       })
     );
-    const wallSpecs = [
+    [
       { pos: [0, 4.5, -8.5], rot: [0, 0, 0] },
       { pos: [0, 4.5, 8.5], rot: [0, Math.PI, 0] },
       { pos: [-8.5, 4.5, 0], rot: [0, Math.PI / 2, 0] },
       { pos: [8.5, 4.5, 0], rot: [0, -Math.PI / 2, 0] }
-    ];
-    wallSpecs.forEach((ws) => {
+    ].forEach((ws) => {
       const w = new THREE.Mesh(new THREE.PlaneGeometry(17.2, 9.2), wallMat);
       w.position.set(...ws.pos);
       w.rotation.set(...ws.rot);
       cabinGroup.add(w);
     });
 
-    // Dark Spruce Corner Pillars & A-Frame Roof Rafters
     const beamMat = regMat(
       new THREE.MeshStandardMaterial({
-        map: createWoodPlankTexture("#4e2c14", "#2d180a", "#63381a", 1, 4),
-        roughness: 0.9
+        map: createCabinWoodTexture("#381e0c", "#1f1005", "#4a2810", 1, 4),
+        roughness: 0.94
       })
     );
     [[-8.2, -8.2], [8.2, -8.2], [-8.2, 8.2], [8.2, 8.2]].forEach(([bx, bz]) => {
@@ -385,11 +362,11 @@ window.ParticleTreeScene = (function () {
       pillar.position.set(bx, 4.6, bz);
       cabinGroup.add(pillar);
     });
-    // Sloped pitched roof & beams overhead
+
     const roofMat = regMat(
       new THREE.MeshStandardMaterial({
-        map: createWoodPlankTexture("#5e3618", "#3b200c", "#734420", 6, 4),
-        roughness: 0.92,
+        map: createCabinWoodTexture("#3e220e", "#221106", "#502c13", 6, 4),
+        roughness: 0.94,
         side: THREE.DoubleSide
       })
     );
@@ -409,14 +386,13 @@ window.ParticleTreeScene = (function () {
       cabinGroup.add(crossBeam);
     }
 
-    // Tall Gridded Snowy Cabin Window (matches video 00:00 & 00:06!)
-    const windowGlowMat = regMat(new THREE.MeshBasicMaterial({ color: 0xe6f6ff }), 0.95);
+    // Snowy Multi-Pane Cabin Window
+    const windowGlowMat = regMat(new THREE.MeshBasicMaterial({ color: 0xeaf6ff }), 0.95);
     const winPane = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 5.4), windowGlowMat);
     winPane.position.set(0, 4.2, -8.42);
     cabinGroup.add(winPane);
 
-    const winFrameMat = regMat(new THREE.MeshStandardMaterial({ color: 0x2a180d, roughness: 0.9 }));
-    // Window frame & grid mullions
+    const winFrameMat = regMat(new THREE.MeshStandardMaterial({ color: 0x221208, roughness: 0.92 }));
     [
       { s: [4.5, 0.24, 0.22], p: [0, 6.9, -8.35] },
       { s: [4.5, 0.24, 0.22], p: [0, 1.5, -8.35] },
@@ -433,106 +409,128 @@ window.ParticleTreeScene = (function () {
       cabinGroup.add(bar);
     });
 
-    // Wall Fairy Lights (warm amber points along walls)
-    const wallLightSprites = [];
+    // Warm String Fairy Lights along walls & rafters
     for (let i = -3; i <= 3; i++) {
-      [-8.3, 8.3].forEach((wz) => {
+      [-8.25, 8.25].forEach((wz) => {
         const spMat = regMat(
           new THREE.SpriteMaterial({
             map: glowTex,
-            color: 0xffd27d,
+            color: 0xffd078,
             blending: THREE.AdditiveBlending,
             depthWrite: false
           }),
-          0.72
+          0.78
         );
         const sp = new THREE.Sprite(spMat);
         sp.position.set(i * 2.1, 7.6 - Math.abs(i % 2) * 0.35, wz);
-        sp.scale.set(0.55, 0.55, 1);
+        sp.scale.set(0.65, 0.65, 1);
         cabinGroup.add(sp);
-        wallLightSprites.push(sp);
       });
     }
 
-    /* ---- 4. DETAILED MINECRAFT VOXEL CHRISTMAS TREE ---- */
+    /* ---- 4. LUSH, DENSE FEATHERY PINE TREE (NO CHUNKY CUBES!) ---- */
     const mcTreeGroup = new THREE.Group();
     cabinGroup.add(mcTreeGroup);
 
-    // Oak Trunk
+    // Trunk
     const trunkMat = regMat(
       new THREE.MeshStandardMaterial({
-        map: createWoodPlankTexture("#5c3618", "#3d220d", "#734620"),
-        roughness: 0.92
+        map: createCabinWoodTexture("#4a2810", "#291406", "#5e3416"),
+        roughness: 0.94
       })
     );
-    const trunk = new THREE.Mesh(new THREE.BoxGeometry(0.68, 1.35, 0.68), trunkMat);
-    trunk.position.set(0, 0.68, 0);
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.36, 1.3, 10), trunkMat);
+    trunk.position.set(0, 0.65, 0);
     mcTreeGroup.add(trunk);
 
-    // Instanced 16x16-textured Minecraft Spruce Leaf Blocks (~620 dense small cubes!)
-    const leafPositions = [];
-    const leafTint = [];
-    const voxelSize = 0.44;
-    const tiers = 21;
-    for (let t = 0; t < tiers; t++) {
-      const frac = t / (tiers - 1); // 0 bottom -> 1 top
-      const y = 0.72 + frac * 4.55;
-      const tierBounce = 1 + 0.08 * Math.sin(frac * Math.PI * 10);
-      const maxR = Math.pow(1 - frac, 0.88) * 2.28 * tierBounce + 0.14;
-      const steps = Math.ceil(maxR / (voxelSize * 0.88));
-
-      for (let ix = -steps; ix <= steps; ix++) {
-        for (let iz = -steps; iz <= steps; iz++) {
-          const px = ix * voxelSize * 0.88;
-          const pz = iz * voxelSize * 0.88;
-          const d = Math.hypot(px, pz);
-          // Subtle bough scalloping around circumference
-          const ang = Math.atan2(pz, px);
-          const lobe = 1 + 0.09 * Math.sin(ang * 6 + t * 0.7);
-          if (d > maxR * lobe) continue;
-          // Skip hidden deep core cubes on wide lower layers
-          if (frac < 0.72 && d < maxR * 0.45) continue;
-
-          leafPositions.push([px, y, pz]);
-          // Subtle natural spruce shading (no jarring white blocks)
-          const shade = 0.78 + ((Math.abs(ix * 5 + iz * 7 + t * 3) % 5) / 5) * 0.36;
-          leafTint.push(new THREE.Color(shade, shade * 1.04, shade * 0.96));
-        }
-      }
+    // Deep Evergreen Layered Bough Core (keeps silhouette rich & opaque)
+    const pineCoreColors = [0x092915, 0x0c341a, 0x0e3d1f, 0x114925, 0x14532d];
+    const boughCount = 9;
+    for (let b = 0; b < boughCount; b++) {
+      const f = b / (boughCount - 1);
+      const rad = (1 - f * 0.84) * 2.28;
+      const height = 1.45 - f * 0.45;
+      const yPos = 1.25 + f * 3.85;
+      const coneMat = regMat(
+        new THREE.MeshStandardMaterial({
+          color: pineCoreColors[b % pineCoreColors.length],
+          roughness: 0.96,
+          metalness: 0.02
+        })
+      );
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(rad, height, 24), coneMat);
+      cone.position.set(0, yPos, 0);
+      mcTreeGroup.add(cone);
     }
 
-    const leafMat = regMat(
-      new THREE.MeshStandardMaterial({
-        map: createSpruceLeafTexture(),
-        roughness: 0.86
+    // 18,000 Fine Feathery Pine-Needle Particles on Layered Branches
+    const needleCount = 18000;
+    const nPos = new Float32Array(needleCount * 3);
+    const nCol = new Float32Array(needleCount * 3);
+    const needlePalette = [
+      new THREE.Color("#0b3018"),
+      new THREE.Color("#114222"),
+      new THREE.Color("#15542b"),
+      new THREE.Color("#1a6835"),
+      new THREE.Color("#227a40"),
+      new THREE.Color("#2d9450")
+    ];
+
+    for (let i = 0; i < needleCount; i++) {
+      const hFrac = Math.pow(Math.random(), 0.86); // denser at bottom
+      const yBase = 0.56 + hFrac * 4.82;
+      // Wavy pine branch tier flare
+      const tierWave = Math.sin(hFrac * Math.PI * 16);
+      const th = Math.random() * Math.PI * 2;
+      const branchSprays = 1 + 0.12 * Math.sin(th * 9 + hFrac * 18);
+      const maxR = Math.pow(1 - hFrac, 0.9) * 2.38 * (1 + 0.1 * tierWave) * branchSprays;
+      const shell = 0.62 + 0.38 * Math.pow(Math.random(), 0.55);
+      const r = maxR * shell;
+      // Slight downward droop on outer branch tips
+      const droop = (shell - 0.62) * 0.28;
+
+      nPos[i * 3] = Math.cos(th) * r;
+      nPos[i * 3 + 1] = yBase - droop + (Math.random() - 0.5) * 0.1;
+      nPos[i * 3 + 2] = Math.sin(th) * r;
+
+      let col = needlePalette[Math.floor(Math.random() * needlePalette.length)];
+      if (shell > 0.92 && Math.random() > 0.84) {
+        col = new THREE.Color("#86efac"); // tiny soft frosted pine tip
+      }
+      nCol[i * 3] = col.r;
+      nCol[i * 3 + 1] = col.g;
+      nCol[i * 3 + 2] = col.b;
+    }
+
+    const needleGeo = new THREE.BufferGeometry();
+    needleGeo.setAttribute("position", new THREE.BufferAttribute(nPos, 3));
+    needleGeo.setAttribute("color", new THREE.BufferAttribute(nCol, 3));
+    const needleMat = regMat(
+      new THREE.PointsMaterial({
+        size: 0.068,
+        vertexColors: true,
+        depthWrite: true
       })
     );
-    const leafGeo = new THREE.BoxGeometry(voxelSize, voxelSize, voxelSize);
-    const leafInst = new THREE.InstancedMesh(leafGeo, leafMat, leafPositions.length);
-    const dummy = new THREE.Object3D();
-    for (let i = 0; i < leafPositions.length; i++) {
-      dummy.position.set(leafPositions[i][0], leafPositions[i][1], leafPositions[i][2]);
-      dummy.updateMatrix();
-      leafInst.setMatrixAt(i, dummy.matrix);
-      leafInst.setColorAt(i, leafTint[i]);
-    }
-    leafInst.instanceMatrix.needsUpdate = true;
-    if (leafInst.instanceColor) leafInst.instanceColor.needsUpdate = true;
-    mcTreeGroup.add(leafInst);
+    mcTreeGroup.add(new THREE.Points(needleGeo, needleMat));
 
-    // Golden 3D Voxel Star + Warm Bloom Halo at Top
+    // Glowing Golden Star on Top (smooth glowing star topper!)
     const starMat = regMat(new THREE.MeshBasicMaterial({ color: 0xfef08a }));
-    const starCenter = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.36, 0.24), starMat);
-    starCenter.position.set(0, 5.68, 0);
-    mcTreeGroup.add(starCenter);
-
-    const starV = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.76, 0.18), starMat);
-    starV.position.set(0, 5.68, 0);
-    mcTreeGroup.add(starV);
-
-    const starH = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.18, 0.18), starMat);
-    starH.position.set(0, 5.68, 0);
-    mcTreeGroup.add(starH);
+    const starShape = new THREE.Shape();
+    for (let s = 0; s < 10; s++) {
+      const ang = (s * Math.PI) / 5 - Math.PI / 2;
+      const r = s % 2 === 0 ? 0.42 : 0.18;
+      const sx = Math.cos(ang) * r;
+      const sy = -Math.sin(ang) * r;
+      if (s === 0) starShape.moveTo(sx, sy);
+      else starShape.lineTo(sx, sy);
+    }
+    starShape.closePath();
+    const starGeo = new THREE.ExtrudeGeometry(starShape, { depth: 0.1, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 2 });
+    starGeo.center();
+    const starMesh = new THREE.Mesh(starGeo, starMat);
+    starMesh.position.set(0, 5.68, 0);
+    mcTreeGroup.add(starMesh);
 
     const starGlowMat = regMat(
       new THREE.SpriteMaterial({
@@ -545,24 +543,47 @@ window.ParticleTreeScene = (function () {
     );
     const starGlow = new THREE.Sprite(starGlowMat);
     starGlow.position.set(0, 5.68, 0);
-    starGlow.scale.set(2.3, 2.3, 1);
+    starGlow.scale.set(2.5, 2.5, 1);
     mcTreeGroup.add(starGlow);
 
-    // 48 Glowing Ornaments & Fairy Lights Nestled on the Pine Tree
-    const ornColors = [0xfef08a, 0xef4444, 0xfff7ed, 0xfb923c, 0x38bdf8];
+    // Glossy Spherical Ornaments (like the video's big shiny baubles!)
+    const baubleColors = [0xdc2626, 0xfacc15, 0xfef3c7, 0xfb923c, 0x38bdf8];
+    const baubleGeo = new THREE.SphereGeometry(0.135, 16, 16);
+    for (let i = 0; i < 36; i++) {
+      const t = (i + 0.5) / 36;
+      const y = 0.78 + t * 4.25;
+      const r = Math.pow(1 - t, 0.9) * 2.34 + 0.08;
+      const th = i * 2.39996 + 0.2;
+      const col = baubleColors[i % baubleColors.length];
+      const bMat = regMat(
+        new THREE.MeshStandardMaterial({
+          color: col,
+          roughness: 0.2,
+          metalness: 0.65,
+          emissive: col,
+          emissiveIntensity: 0.18
+        })
+      );
+      const b = new THREE.Mesh(baubleGeo, bMat);
+      b.position.set(Math.cos(th) * r, y, Math.sin(th) * r);
+      mcTreeGroup.add(b);
+    }
+
+    // 72 Warm Fairy Light LEDs Twinkling Across the Pine Branches
     const ornSprites = [];
-    const ornGeo = new THREE.SphereGeometry(0.11, 10, 10);
-    for (let i = 0; i < 48; i++) {
-      const t = (i + 0.5) / 48;
-      const y = 0.85 + t * 4.25;
-      const r = Math.pow(1 - t, 0.88) * 2.28 + 0.16;
-      const th = i * 2.39996;
+    const ledGeo = new THREE.SphereGeometry(0.045, 8, 8);
+    const ledColors = [0xfef08a, 0xffd27d, 0xffffff, 0xfb7185, 0x7dd3fc];
+    for (let i = 0; i < 72; i++) {
+      const t = (i + 0.3) / 72;
+      const y = 0.72 + t * 4.45;
+      const r = Math.pow(1 - t, 0.9) * 2.36 + 0.06;
+      const th = i * 2.39996 + 1.15;
       const ox = Math.cos(th) * r;
       const oz = Math.sin(th) * r;
-      const col = ornColors[i % ornColors.length];
+      const col = ledColors[i % ledColors.length];
 
       const bulbMat = regMat(new THREE.MeshBasicMaterial({ color: col }));
-      const bulb = new THREE.Mesh(ornGeo, bulbMat);
+      const bulb = new THREE.Mesh(ledGeo, bulbMat);
       bulb.position.set(ox, y, oz);
       mcTreeGroup.add(bulb);
 
@@ -573,22 +594,22 @@ window.ParticleTreeScene = (function () {
           blending: THREE.AdditiveBlending,
           depthWrite: false
         }),
-        0.82
+        0.78
       );
       const sp = new THREE.Sprite(spMat);
       sp.position.set(ox, y, oz);
-      sp.scale.set(0.68, 0.68, 1);
+      sp.scale.set(0.55, 0.55, 1);
       mcTreeGroup.add(sp);
-      ornSprites.push({ sp, phase: i * 0.7 });
+      ornSprites.push({ sp, phase: i * 0.65 });
     }
 
-    // Gifts Arranged Neatly Around the Red Carpet (including Hero Green Gift Box!)
+    // Gifts Piled Around the Crimson Rug (including Hero Emerald Green & Red Gift Box!)
     const HERO_POS = new THREE.Vector3(1.55, 0.42, 2.35);
     function addGiftBox(x, z, size, bodyHex, darkHex, ribbonHex, hiRibbonHex) {
       const gMat = regMat(
         new THREE.MeshStandardMaterial({
           map: createGiftTexture(bodyHex, darkHex, ribbonHex, hiRibbonHex),
-          roughness: 0.72
+          roughness: 0.68
         })
       );
       const box = new THREE.Mesh(new THREE.BoxGeometry(size, size * 0.86, size), gMat);
@@ -596,8 +617,7 @@ window.ParticleTreeScene = (function () {
       box.rotation.y = Math.atan2(x, z) * 0.2;
       mcTreeGroup.add(box);
 
-      // Cute Ribbon Bow on top
-      const bowMat = regMat(new THREE.MeshStandardMaterial({ color: ribbonHex, roughness: 0.55 }));
+      const bowMat = regMat(new THREE.MeshStandardMaterial({ color: ribbonHex, roughness: 0.5 }));
       const bowL = new THREE.Mesh(new THREE.BoxGeometry(size * 0.34, size * 0.18, size * 0.22), bowMat);
       bowL.position.set(x - size * 0.16, size * 0.86 + 0.08, z);
       bowL.rotation.z = 0.25;
@@ -612,13 +632,13 @@ window.ParticleTreeScene = (function () {
       return box;
     }
 
-    addGiftBox(-2.1, 1.4, 0.78, "#dc2626", "#991b1b", "#facc15", "#fef08a");
-    addGiftBox(-1.1, 2.3, 0.82, "#2563eb", "#1e3a8a", "#ffffff", "#e0f2fe");
-    addGiftBox(0.2, 2.55, 0.72, "#d97706", "#92400e", "#ef4444", "#fca5a5");
-    addGiftBox(-2.4, -0.9, 0.76, "#16a34a", "#14532d", "#facc15", "#fef08a");
-    addGiftBox(2.45, 0.3, 0.76, "#dc2626", "#991b1b", "#22c55e", "#bbf7d0");
-    addGiftBox(1.8, -1.9, 0.74, "#0284c7", "#0c4a6e", "#fde047", "#ffffff");
-    // HERO EMERALD GREEN & RED GIFT BOX (matches Stage 2!)
+    addGiftBox(-2.1, 1.4, 0.78, "#b91c1c", "#7f1d1d", "#facc15", "#fef08a");
+    addGiftBox(-1.1, 2.3, 0.82, "#1d4ed8", "#1e3a8a", "#ffffff", "#e0f2fe");
+    addGiftBox(0.2, 2.55, 0.72, "#b45309", "#78350f", "#ef4444", "#fca5a5");
+    addGiftBox(-2.4, -0.9, 0.76, "#15803d", "#052e16", "#facc15", "#fef08a");
+    addGiftBox(2.45, 0.3, 0.76, "#b91c1c", "#7f1d1d", "#22c55e", "#bbf7d0");
+    addGiftBox(1.8, -1.9, 0.74, "#0369a1", "#0c4a6e", "#fde047", "#ffffff");
+    // HERO EMERALD GREEN & RED GIFT BOX
     addGiftBox(HERO_POS.x, HERO_POS.z, 0.96, "#15803d", "#052e16", "#dc2626", "#f87171");
 
     const HERO_ANGLE = Math.atan2(HERO_POS.x, HERO_POS.z);
@@ -640,7 +660,7 @@ window.ParticleTreeScene = (function () {
     const ZOOM_END = 12800;
 
     const bgDark = new THREE.Color(0x000000);
-    const bgCabin = new THREE.Color(0x140b06);
+    const bgCabin = new THREE.Color(0x110905);
     const tmpColor = new THREE.Color();
 
     function render(now) {
@@ -652,7 +672,7 @@ window.ParticleTreeScene = (function () {
       const orbitT = Math.min(1, Math.max(0, (elapsed - ORBIT_START) / (ORBIT_END - ORBIT_START)));
       const zoomT = Math.min(1, Math.max(0, (elapsed - ORBIT_END) / (ZOOM_END - ORBIT_END)));
 
-      // Update snowfall
+      // Snowfall
       const sArr = snowGeo.attributes.position.array;
       for (let i = 0; i < snowCount; i++) {
         sArr[i * 3 + 1] -= 0.018;
@@ -660,7 +680,7 @@ window.ParticleTreeScene = (function () {
       }
       snowGeo.attributes.position.needsUpdate = true;
 
-      // Update Phase 1 particle assembly & fade out during Phase 2
+      // Phase 1 particle assembly & fade out
       const pFadeOut = morphT > 0 ? Math.max(0, 1 - easeInOutCubic(Math.min(1, morphT * 1.15))) : 1;
       particleGroup.visible = pFadeOut > 0.01;
       if (particleGroup.visible) {
@@ -677,7 +697,7 @@ window.ParticleTreeScene = (function () {
         particleGroup.rotation.y = elapsedSec * 0.45;
       }
 
-      // Phase 2+: Fade in Warm Minecraft Cabin + Tree + Lights
+      // Phase 2+: Fade in Moody Wooden Cabin + Lush Pine Tree
       if (morphT > 0) {
         cabinGroup.visible = true;
         const mEase = easeInOutCubic(morphT);
@@ -685,30 +705,31 @@ window.ParticleTreeScene = (function () {
           const m = fadeMaterials[i];
           m.opacity = mEase * m.userData.targetOpacity;
         }
-        ambientLight.intensity = 0.58 * mEase;
-        warmHearthLight.intensity = 2.2 * mEase;
-        treeTopLight.intensity = 1.4 * mEase;
-        windowLight.intensity = 1.1 * mEase;
+        ambientLight.intensity = 0.24 * mEase;
+        warmCenterLight.intensity = 1.85 * mEase;
+        warmBackLight.intensity = 1.25 * mEase;
+        treeTopLight.intensity = 1.3 * mEase;
+        windowLight.intensity = 1.05 * mEase;
 
         tmpColor.copy(bgDark).lerp(bgCabin, mEase);
         scene.background = tmpColor;
-        snowMat.opacity = 0.75 * (1 - mEase * 0.72);
+        snowMat.opacity = 0.78 * (1 - mEase * 0.78);
       }
 
-      // Twinkle tree ornaments & star glow
+      // Gentle star spin + ornament twinkle
+      starMesh.rotation.y = elapsedSec * 0.65;
       for (let i = 0; i < ornSprites.length; i++) {
         const o = ornSprites[i];
-        const s = 0.58 + 0.18 * Math.sin(now * 0.005 + o.phase);
+        const s = 0.48 + 0.16 * Math.sin(now * 0.005 + o.phase);
         o.sp.scale.set(s, s, 1);
       }
-      const sg = 2.1 + 0.3 * Math.sin(now * 0.004);
+      const sg = 2.3 + 0.3 * Math.sin(now * 0.004);
       starGlow.scale.set(sg, sg, 1);
 
-      // Camera Choreography:
-      // Phase 1 & 2: Gentle front/slow rotate -> Phase 3: 3D Cabin Orbit -> Phase 4: Zoom into Hero Gift!
+      // Camera Choreography
       let camAngle = elapsedSec * 0.35;
-      let camRadius = 9.4;
-      let camY = 3.1;
+      let camRadius = 9.2;
+      let camY = 3.05;
       let lookX = 0;
       let lookY = 2.55;
       let lookZ = 0;
@@ -716,10 +737,10 @@ window.ParticleTreeScene = (function () {
       if (orbitT > 0) {
         const oEase = easeInOutCubic(orbitT);
         const startAngle = (ORBIT_START / 1000) * 0.35;
-        const endAngle = Math.PI * 2 + HERO_ANGLE; // Complete scenic cabin sweep & align onto Hero Gift!
+        const endAngle = Math.PI * 2 + HERO_ANGLE;
         camAngle = startAngle + (endAngle - startAngle) * oEase;
-        camRadius = 9.4 - oEase * 3.1;
-        camY = 3.1 - oEase * 1.25;
+        camRadius = 9.2 - oEase * 3.0;
+        camY = 3.05 - oEase * 1.2;
         lookX = HERO_POS.x * oEase * 0.45;
         lookY = 2.55 - oEase * 1.55;
         lookZ = HERO_POS.z * oEase * 0.45;
@@ -728,8 +749,7 @@ window.ParticleTreeScene = (function () {
       if (zoomT > 0) {
         const zEase = easeInOutCubic(zoomT);
         camAngle = Math.PI * 2 + HERO_ANGLE + zEase * 0.05;
-        const targetDist = 6.3 - zEase * 5.25;
-        camRadius = targetDist;
+        camRadius = 6.2 - zEase * 5.15;
         camY = 1.85 - zEase * 0.92;
         lookX = HERO_POS.x * (0.45 + 0.55 * zEase);
         lookY = 1.0 - zEase * 0.45;
@@ -743,7 +763,6 @@ window.ParticleTreeScene = (function () {
       );
       camera.lookAt(lookX, lookY, lookZ);
 
-      // Final emerald veil right as camera reaches Hero Gift Box
       if (zoomT > 0.68 && fadeOverlayEl) {
         const vT = (zoomT - 0.68) / 0.32;
         fadeOverlayEl.style.opacity = String(easeInOutCubic(vT));
