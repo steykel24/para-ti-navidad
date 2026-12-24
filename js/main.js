@@ -191,7 +191,7 @@
     stageWinter.classList.toggle("active", name === "winter");
 
     if (name === "tree") {
-      window.ParticleTreeScene.start(document.getElementById("treeCanvas"));
+      window.ParticleTreeScene.start(document.getElementById("treeCanvas"), advanceFromTree);
       stopWinterSnow();
       audioControl.classList.add("hidden");
     } else {
@@ -580,5 +580,4 @@
      ----------------------------------------- */
   hydrateContent();
   setStage("tree");
-  treeAutoTimer = setTimeout(advanceFromTree, cfg.treeAutoAdvanceMs || 9000);
 })();
