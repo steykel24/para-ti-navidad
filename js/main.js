@@ -193,14 +193,20 @@
     if (name === "tree") {
       window.ParticleTreeScene.start(document.getElementById("treeCanvas"), advanceFromTree);
       stopWinterSnow();
-      audioControl.classList.add("hidden");
+      audioControl.classList.remove("hidden");
+      audioControl.classList.add("on-dark-stage");
     } else {
       window.ParticleTreeScene.stop();
       audioControl.classList.remove("hidden");
+      audioControl.classList.remove("on-dark-stage");
     }
 
     if (name === "unwrap") {
       startUnwrapSparkles();
+      const st = window.GiftAudio.getState();
+      if (st.isPlaying) {
+        window.GiftAudio.rampTo(0.75, 1200);
+      }
     } else {
       stopUnwrapSparkles();
     }
@@ -242,13 +248,29 @@
   }
 
   stageTree.addEventListener("click", () => {
-    window.GiftAudio.play(0);
+    const st = window.GiftAudio.getState();
+    if (!st.isPlaying) {
+      window.GiftAudio.setRampFactor(0.35);
+      window.GiftAudio.play(0).then((ok) => {
+        if (ok) window.GiftAudio.rampTo(0.75, 1200);
+      });
+    } else {
+      window.GiftAudio.rampTo(0.75, 1000);
+    }
     advanceFromTree();
   });
 
   skipTreeBtn.addEventListener("click", (e) => {
     e.stopPropagation();
-    window.GiftAudio.play(0);
+    const st = window.GiftAudio.getState();
+    if (!st.isPlaying) {
+      window.GiftAudio.setRampFactor(0.35);
+      window.GiftAudio.play(0).then((ok) => {
+        if (ok) window.GiftAudio.rampTo(0.75, 1200);
+      });
+    } else {
+      window.GiftAudio.rampTo(0.75, 1000);
+    }
     advanceFromTree();
   });
 
@@ -263,7 +285,12 @@
     isUnwrapping = true;
     const state = window.GiftAudio.getState();
     if (!state.isPlaying) {
-      window.GiftAudio.play(0);
+      window.GiftAudio.setRampFactor(0.35);
+      window.GiftAudio.play(0).then((ok) => {
+        if (ok) window.GiftAudio.rampTo(1.0, 1600);
+      });
+    } else {
+      window.GiftAudio.rampTo(1.0, 1400);
     }
     stageUnwrap.classList.add("unwrapped");
     spawnSparkleBurst(window.innerWidth / 2, window.innerHeight / 2, 16);
@@ -353,7 +380,17 @@
   prevTrackBtn.addEventListener("click", () => window.GiftAudio.prev());
   nextTrackBtn.addEventListener("click", () => window.GiftAudio.next());
 
-  audioToggle.addEventListener("click", () => window.GiftAudio.toggle());
+  audioToggle.addEventListener("click", () => {
+    const st = window.GiftAudio.getState();
+    if (!st.isPlaying && currentStage === "tree") {
+      window.GiftAudio.setRampFactor(0.15);
+      window.GiftAudio.play(st.currentTrackIndex).then((ok) => {
+        if (ok) window.GiftAudio.rampTo(0.65, 8500);
+      });
+    } else {
+      window.GiftAudio.toggle();
+    }
+  });
 
   if (volumeSlider) {
     const paintVolumeTrack = (val) => {
@@ -379,10 +416,15 @@
   });
 
   const musicCard = document.querySelector(".music-card");
-  window.GiftAudio.onUpdate(({ isPlaying, currentTrackIndex, progressPct }) => {
+  window.GiftAudio.onUpdate(({ isPlaying, autoplayBlocked, currentTrackIndex, progressPct }) => {
     playPauseBtn.textContent = isPlaying ? "⏸" : "▶";
     audioToggle.classList.toggle("muted", !isPlaying);
-    audioToggle.querySelector(".audio-label").textContent = isPlaying ? "Sonando" : "Pausado";
+    audioToggle.classList.toggle("needs-tap", !isPlaying && !!autoplayBlocked);
+    audioToggle.querySelector(".audio-label").textContent = isPlaying
+      ? "Sonando"
+      : autoplayBlocked
+      ? "Activar música"
+      : "Pausado";
     progressBarFill.style.width = `${progressPct.toFixed(1)}%`;
     if (musicCard) musicCard.classList.toggle("playing", isPlaying);
 
@@ -576,8 +618,17 @@
   }
 
   /* -----------------------------------------
-     10. Boot
+     10. Boot (Start low-volume intro music fade-in)
      ----------------------------------------- */
   hydrateContent();
   setStage("tree");
+
+  // Start softly (12% of normal volume) and ramp smoothly up during tree intro;
+  // reaches full normal volume (100% of target) when the ribbon is pulled!
+  window.GiftAudio.setRampFactor(0.12);
+  window.GiftAudio.play(0).then((ok) => {
+    if (ok) {
+      window.GiftAudio.rampTo(0.55, 11500);
+    }
+  });
 })();

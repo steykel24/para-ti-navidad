@@ -8,8 +8,11 @@ window.GiftAudio = (function () {
   let htmlAudio = null;
   let loadedSrc = "";
   let isPlaying = false;
+  let autoplayBlocked = false;
   let currentTrackIndex = 0;
   let volume = 0.75;
+  let rampFactor = 1.0;
+  let rampTimer = null;
   let stepTimer = null;
   let progressTimer = null;
   let stepIndex = 0;
@@ -74,7 +77,7 @@ window.GiftAudio = (function () {
     sub.frequency.setValueAtTime(freq * 2, now);
 
     gain.gain.setValueAtTime(0.0001, now);
-    const peakGain = Math.max(0.0002, 0.07 * volume);
+    const peakGain = Math.max(0.0002, 0.07 * volume * rampFactor);
     gain.gain.exponentialRampToValueAtTime(peakGain, now + 0.02);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.72);
 
@@ -96,13 +99,49 @@ window.GiftAudio = (function () {
     return (window.GIFT_CONFIG && window.GIFT_CONFIG.tracks) || [];
   }
 
+  function applyEffectiveVolume() {
+    const eff = Math.max(0, Math.min(1, volume * rampFactor));
+    if (htmlAudio) {
+      htmlAudio.volume = eff;
+    }
+  }
+
+  function clearRamp() {
+    if (rampTimer) {
+      clearInterval(rampTimer);
+      rampTimer = null;
+    }
+  }
+
+  function setRampFactor(val) {
+    clearRamp();
+    rampFactor = Math.max(0, Math.min(1, Number(val) || 0));
+    applyEffectiveVolume();
+  }
+
+  function rampTo(targetFactor, durationMs) {
+    clearRamp();
+    const target = Math.max(0, Math.min(1, targetFactor));
+    const startVal = rampFactor;
+    const startTs = Date.now();
+    const dur = Math.max(100, durationMs || 1200);
+    rampTimer = setInterval(() => {
+      const p = Math.min(1, (Date.now() - startTs) / dur);
+      rampFactor = startVal + (target - startVal) * p;
+      applyEffectiveVolume();
+      if (p >= 1) clearRamp();
+    }, 50);
+  }
+
   function notify() {
     if (typeof onUpdateCb === "function") {
       onUpdateCb({
         isPlaying,
+        autoplayBlocked,
         currentTrackIndex,
         progressPct: getProgressPct(),
-        volume
+        volume,
+        effectiveVolume: Math.max(0, Math.min(1, volume * rampFactor))
       });
     }
   }
@@ -132,7 +171,7 @@ window.GiftAudio = (function () {
 
   function play(index) {
     const tracks = getTracks();
-    if (!tracks.length) return;
+    if (!tracks.length) return Promise.resolve(false);
     if (typeof index === "number") {
       currentTrackIndex = (index + tracks.length) % tracks.length;
     }
@@ -140,12 +179,12 @@ window.GiftAudio = (function () {
     stopInternal();
     const track = tracks[currentTrackIndex];
     isPlaying = true;
+    autoplayBlocked = false;
     trackStartTime = Date.now();
 
     if (track.src) {
       if (!htmlAudio) {
         htmlAudio = new Audio();
-        htmlAudio.volume = volume;
         htmlAudio.addEventListener("ended", () => {
           if (!isPlaying) return;
           const all = getTracks();
@@ -157,31 +196,49 @@ window.GiftAudio = (function () {
           }
         });
       }
+      applyEffectiveVolume();
       if (loadedSrc !== track.src) {
         loadedSrc = track.src;
         htmlAudio.src = track.src;
       } else if (htmlAudio.ended) {
         htmlAudio.currentTime = 0;
       }
-      htmlAudio.play().catch(() => {});
-    } else {
-      ensureAudioCtx();
-      const mel = MELODIES[track.melodyId] || MELODIES.snowman;
-      stepIndex = 0;
 
-      const tick = () => {
-        if (!isPlaying) return;
-        const note = mel.notes[stepIndex % mel.notes.length];
-        if (note > 0) playChimeNote(midiToFreq(note));
-        stepIndex++;
-      };
+      progressTimer = setInterval(notify, 300);
+      notify();
 
-      tick();
-      stepTimer = setInterval(tick, mel.tempoMs);
+      return htmlAudio
+        .play()
+        .then(() => {
+          autoplayBlocked = false;
+          notify();
+          return true;
+        })
+        .catch(() => {
+          isPlaying = false;
+          autoplayBlocked = true;
+          stopInternal();
+          notify();
+          return false;
+        });
     }
 
+    ensureAudioCtx();
+    const mel = MELODIES[track.melodyId] || MELODIES.snowman;
+    stepIndex = 0;
+
+    const tick = () => {
+      if (!isPlaying) return;
+      const note = mel.notes[stepIndex % mel.notes.length];
+      if (note > 0) playChimeNote(midiToFreq(note));
+      stepIndex++;
+    };
+
+    tick();
+    stepTimer = setInterval(tick, mel.tempoMs);
     progressTimer = setInterval(notify, 300);
     notify();
+    return Promise.resolve(true);
   }
 
   function pause() {
@@ -209,10 +266,10 @@ window.GiftAudio = (function () {
   function setVolume(val) {
     const num = Number(val);
     if (Number.isNaN(num)) return;
+    clearRamp();
+    rampFactor = 1.0;
     volume = Math.max(0, Math.min(1, num));
-    if (htmlAudio) {
-      htmlAudio.volume = volume;
-    }
+    applyEffectiveVolume();
     notify();
   }
 
@@ -227,10 +284,25 @@ window.GiftAudio = (function () {
   function getState() {
     return {
       isPlaying,
+      autoplayBlocked,
       currentTrackIndex,
-      volume
+      volume,
+      rampFactor,
+      effectiveVolume: Math.max(0, Math.min(1, volume * rampFactor))
     };
   }
 
-  return { play, pause, toggle, next, prev, setVolume, getVolume, onUpdate, getState };
+  return {
+    play,
+    pause,
+    toggle,
+    next,
+    prev,
+    setVolume,
+    getVolume,
+    setRampFactor,
+    rampTo,
+    onUpdate,
+    getState
+  };
 })();
